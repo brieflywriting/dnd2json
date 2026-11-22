@@ -56,13 +56,16 @@ def body_font_size(df: pd.DataFrame) -> float:
     Taken as the size covering the most characters among paragraph-length blocks:
     headings and tables are rarer and shorter, so they can't win.
     """
+    
     paragraphs = df[df["text"].str.len() >= PARAGRAPH_MIN_CHARS].dropna(subset=["font_size"])
+    #checking if paragrarphs were too short - formatting issues, /n's everywhere, etc.
     if paragraphs.empty:
         paragraphs = df.dropna(subset=["font_size"])
+    #if nothing - nan.
     if paragraphs.empty:
         return float("nan")
-    chars_per_size = paragraphs.groupby(paragraphs["font_size"].round())["text"].apply(
-        lambda texts: texts.str.len().sum())
+    #should take a look at the monotony of the fonts, maybe rounding is unneeded
+    chars_per_size = (paragraphs["text"].str.len().groupby(paragraphs["font_size"].round()).sum())
     return float(chars_per_size.idxmax())
 
 
@@ -80,6 +83,10 @@ def order_columns(df: pd.DataFrame) -> pd.DataFrame:
       - inside a band, read the whole left column, then the whole right column.
     OCR blocks are left alone: the layout model already returns them in reading order.
     """
+
+
+
+    #TODO:CHECK THE OCR SETTINGS IF I CAN SET IT UP ANY DIFFERENTLY SO IT IS DONE AUTOMATICALLY
     ordered_pages = []
     for _, page in df.groupby("page", sort=True):
         middle = (page["x0"].min() + page["x1"].max()) / 2
