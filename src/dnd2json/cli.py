@@ -23,16 +23,19 @@ from dnd2json.errors import DnD2JsonError
 
 
 def cmd_train(args) -> int:
-    from dnd2json.classifier.block_classifier import train
-    meta = train()
+    """`dnd2json train`: fit the block classifier on data/gold and save it."""
+    from dnd2json.classifier.block_classifier import train_and_save
+    meta = train_and_save()
     print(f"Trained on {meta['rows']} blocks {meta['label_counts']}")
     print(f"Saved to {config.MODEL_PATH}")
     return 0
 
 
 def cmd_convert(args) -> int:
+    """`dnd2json convert`: PDFs -> JSON. Exit code 1 if any PDF failed or crashed, 2 if
+    there was nothing to convert."""
     from dnd2json.pipeline.convert import convert_many
-    pdfs = _pdf_list(args)
+    pdfs = _collect_pdf_paths(args)
     if not pdfs:
         print("Nothing to convert: give PDF paths or --all.")
         return 2
@@ -47,13 +50,18 @@ def cmd_convert(args) -> int:
 
 
 def cmd_check(args) -> int:
+    """`dnd2json check`: score the JSON output against data/expected (always exits 0)."""
     from dnd2json.pipeline.check import run_check
     run_check(Path(args.out), Path(args.expected))
     return 0
 
 
 def cmd_extract(args) -> int:
-    """Stage 1 only. Text-layer PDFs here; scanned ones through the OCR environment."""
+    """`dnd2json extract`: stage 1 only, into data/blocks.
+
+    Text-layer PDFs are extracted in this process; scanned ones by extract.py running in
+    the OCR environment (skipped, exit code 1, if it isn't set up or with --text-only).
+    """
     from dnd2json.pipeline import extract
     common = ["--in", str(args.input), "--out", str(config.BLOCKS_DIR)]
     if args.force:
@@ -71,12 +79,15 @@ def cmd_extract(args) -> int:
 
 
 def cmd_evaluate(args) -> int:
+    """`dnd2json evaluate`: cross-validate the candidate classifier models."""
     from dnd2json.classifier import evaluate
     evaluate.main(args.models)
     return 0
 
 
-def _pdf_list(args) -> list[Path]:
+def _collect_pdf_paths(args) -> list[Path]:
+    """With --all: every *.pdf in --in, sorted. Otherwise the given paths that exist;
+    missing ones are printed and skipped."""
     if args.all:
         return sorted(Path(args.input).glob("*.pdf"))
     missing = [p for p in args.pdfs if not Path(p).exists()]
@@ -86,6 +97,7 @@ def _pdf_list(args) -> list[Path]:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """The argument parser: one subcommand per cmd_* function."""
     parser = argparse.ArgumentParser(prog="dnd2json", description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -109,17 +121,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     extract = commands.add_parser("extract", help="stage 1 only: PDFs -> blocks CSVs")
     extract.add_argument("--in", dest="input", default=str(config.PDF_DIR))
-    extract.add_argument("--force", action="store_true")
+    extract.add_argument("--force", action="store_true",
+                         help="redo PDFs even if their blocks CSV is up to date")
     extract.add_argument("--text-only", action="store_true", help="skip OCR PDFs")
     extract.set_defaults(func=cmd_extract)
 
     evaluate = commands.add_parser("evaluate", help="compare classifier models")
-    evaluate.add_argument("models", nargs="*")
+    evaluate.add_argument("models", nargs="*", help="model names (default: all)")
     evaluate.set_defaults(func=cmd_evaluate)
     return parser
 
 
 def main(argv=None) -> int:
+    """Run one command; returns its exit code (1 on a DnD2JsonError, 130 on Ctrl+C)."""
     args = build_parser().parse_args(argv)
     try:
         return args.func(args)

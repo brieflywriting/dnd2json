@@ -40,19 +40,31 @@ OCR_HEADING_MAX_WORDS = 6
 OCR_HEADING_UPPER_RATIO = 0.6
 
 
-def _is_short_line(text: str) -> bool:
+def _is_heading_shaped(text: str) -> bool:
+    """True if `text` is shaped like a heading: one line of 1 to HEADING_MAX_WORDS words,
+    at most HEADING_MAX_CHARS characters, not ending in '.', ',' or ';'."""
     words = text.split()
     return (0 < len(words) <= HEADING_MAX_WORDS and len(text) <= HEADING_MAX_CHARS
             and "\n" not in text and not text.rstrip().endswith((".", ",", ";")))
 
 
 def _upper_ratio(text: str) -> float:
+    """Share of the letters in `text` that are upper case (0.0 without letters)."""
     letters = [c for c in text if c.isalpha()]
     return sum(c.isupper() for c in letters) / len(letters) if letters else 0.0
 
 
 def classify_role(row, body_size: float) -> tuple[str, str]:
-    """(role, reason) for one block. The order of the checks is the priority."""
+    """Decide the layout role of one cleaned block.
+
+    Args:
+        row: one block (needs text, layout_label, font_size, is_bold, source).
+        body_size: the document's body font size (clean.estimate_body_font_size).
+
+    Returns:
+        (role, reason): role is heading / level_line / body / table / other; reason names
+        the rule that decided it. The checks run in order and the first match wins.
+    """
     text = row["text"]
     label = row.get("layout_label", "") or ""
     size = row["font_size"]
@@ -81,12 +93,12 @@ def classify_role(row, body_size: float) -> tuple[str, str]:
 
     # --- headings ---------------------------------------------------------------------------
     if row["source"] == "ocr":
-        if label in OCR_HEADING_LABELS and _is_short_line(text):
+        if label in OCR_HEADING_LABELS and _is_heading_shaped(text):
             return "heading", f"ocr label {label}"
-        if (_is_short_line(text) and len(text.split()) <= OCR_HEADING_MAX_WORDS
+        if (_is_heading_shaped(text) and len(text.split()) <= OCR_HEADING_MAX_WORDS
                 and _upper_ratio(text) >= OCR_HEADING_UPPER_RATIO):
             return "heading", "short upper-case line"
-    elif pd.notna(size) and _is_short_line(text):
+    elif pd.notna(size) and _is_heading_shaped(text):
         if size >= body_size * HEADING_SIZE_RATIO:
             return "heading", f"size {size:g} > body {body_size:g}"
         # Bold at body size is a heading; bold at another size is a table's header row
@@ -103,7 +115,11 @@ def classify_role(row, body_size: float) -> tuple[str, str]:
 
 
 def assign_roles(df: pd.DataFrame, body_size: float) -> pd.DataFrame:
-    """Add `role` and `role_reason` columns to the cleaned blocks."""
+    """Return a copy of the cleaned blocks with `role` and `role_reason` columns.
+
+    Every block gets classify_role(); then short text repeated on several pages is
+    relabelled 'other' (_mark_repeated_furniture).
+    """
     df = df.copy()
     results = [classify_role(row, body_size) for _, row in df.iterrows()]
     df["role"] = [role for role, _ in results]
@@ -118,6 +134,11 @@ REPEATED_MIN_PAGES = 2
 
 
 def _mark_repeated_furniture(df: pd.DataFrame) -> pd.DataFrame:
+    """Relabel as 'other' every block whose short text (<= HEADING_MAX_CHARS) appears on
+    REPEATED_MIN_PAGES or more pages, except headings and level lines.
+
+    Changes `df` in place and returns it. Single-page documents are left unchanged.
+    """
     if df["page"].nunique() < REPEATED_MIN_PAGES:
         return df
     short = df["text"].str.len() <= HEADING_MAX_CHARS

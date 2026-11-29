@@ -1,0 +1,46 @@
+{
+  "source_file": "Sorcerer - The Cataclysm.pdf",
+  "extraction": "ocr",
+  "subclasses": [
+    {
+      "name": "The Cataclysm",
+      "class": "Sorcerer",
+      "description": "any warlord has taken tithes of children to fuel war or feud,but those who show magical potential are trained even more ruthlessly to make them living weapons of war. Swords are useless,armour dead weight and their fellow soldiers are\n\nlittle moret than an annoyance.",
+      "features": [
+        {
+          "name": "Cataclysmic Magic",
+          "level": 1,
+          "description": "At 1st level, your birthright of desolation manifests in destructive magic.\n\nYou learn additional spells when you reach certain levels in this class, as shown on the Cataclysm Spells table. Each of these spells counts as a sorcerer spell for you, but it doesn't count against the number of sorcerer spells you know."
+        },
+        {
+          "name": "Bloodthirsting Aegis",
+          "level": 1,
+          "description": "Starting at 1st level when you choose this class option,your magic can surge in an effort to protect you. Whenever you take damage, you can expend a spell slot to reduce the damage by 1d10 for each level of the spell slot consumed.\n\nOnly spell slots gained from your sorcerer levels can be used in this way."
+        },
+        {
+          "name": "Symbolof Conquest",
+          "level": 6,
+          "description": "Starting at 6th level, your magic is more destructive than any other's. When you cast a spell that has an area of effect,you can spend 1 Sorcery Point to modify the spell's area depending on what type of area the spell creates.\n\nYou can apply these effects more than once to a spell,although you must spend a Sorcery Point for each additional effect.\n\nIn addition, while concentrating on a sorcerer spell, you gain a +1 bonus to your AC. At 14th level, this bonus increases to +2."
+        },
+        {
+          "name": "Horde Walker",
+          "level": 14,
+          "description": "Beginning at 14th level, your defensive power grows when fueled by magic. Whenever you cast a spell, you subtract your proficiency bonus from all damage you take (except for psychic damage) until the start of your next turn.\n\nIn addition, whenever you use your Combat Casting ability, your speed increases by 5 feet until the end of your next turn."
+        },
+        {
+          "name": "Utter Dominion",
+          "level": 18,
+          "description": "At 18th level, you can wade into a war and come out unscathed. You gain resistance to bludgeoning, slashing and piercing damage. You can also use your Combat Casting ability without expending a spell slot, acting as though you expended a 1st level spell slot.\n\nIn addition, whenever you roll initiative, you can immediately cast a spell, regardless of your position in the turn order. The spell must have a range of self and must have a casting time of either 1 action or 1 bonus action.\n\n\"Burning Forest\" by Ed Laag plated veil can be found in Thudnfer's Spell Workshop"
+        }
+      ],
+      "extra_sections": [],
+      "tables": [
+        {
+          "title": null,
+          "text": "CATACLYSM SPELLS\n\nSpells Sorcerer Level 1st bane, zephyr strike 3rd shatter, spiritual weapon 5th call lightning, erupting earth 7th storm sphere, wall of fire 9th plated veil*, steel wind strike\n\nArea Type Effects The length increases by 5 feet Cone The dimensions of the cube increases by Cube 5 feet The length increases by 10 feet Line Sphere/Radius The radius increases by 5 feet"
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,63 @@
+doc_id,page,block_idx,text,x0,y0,x1,y1,font_size,is_bold,is_italic,layout_label,ocr_score,source
+Sorcerer - Vampiric Bloodline.pdf,1,0,Vampiric Bloodline,59.5,32.2,200.9,54.0,16.0,0,0,,,text
+Sorcerer - Vampiric Bloodline.pdf,1,1,"Your innate magic stems from the mingling of your bloodline with 
+the blood of a vampire. Some sorcerers with this origin can trace 
+their powers back to an ancient bargain with a powerful vampire. 
+When a vampire takes particular interest in a mortal being, they 
+may allow that humanoid to have a taste of their blood, granting 
+them a semblance of power. This ritual is seldom practiced, and 
+few vampires would even dare to try it. But this is not the only 
+way to gain this origin, as many of these sorcerers can trace their 
+powers to a near-death experience with a vampire. Whatever the 
+case, vampiric magic permeates your blood, and your very being.
+    Vampiric sorcerers most often try to hide their ancestry, since 
+their origins can make them as reviled as the vampires that 
+spawned them. However, a select few embrace their vampiric 
+ancestry, and may even seek to become true vampires in death.",59.5,57.1,301.1,202.6,9.0,0,0,,,text
+Sorcerer - Vampiric Bloodline.pdf,1,2,Denizen of the Night,59.5,205.7,175.9,222.0,12.0,0,0,,,text
+Sorcerer - Vampiric Bloodline.pdf,1,3,"Starting when you choose this origin at 1st level, you gain 
+Darkvision out to a range of 30 feet, as described in chapter 8 of 
+the Player’s Handbook.",59.5,222.9,293.0,252.9,9.0,0,0,,,text
+Sorcerer - Vampiric Bloodline.pdf,1,4,Martial Prowess,59.5,255.9,151.5,272.3,12.0,0,0,,,text
+Sorcerer - Vampiric Bloodline.pdf,1,5,"Also at 1st level, your vampiric ancestry grants you increased 
+effectiveness in melee combat. You gain proficiency in light and 
+medium armor. Also, as long as you aren’t wielding a shield, you 
+can fight with vampiric claws. Your claws are unarmed strikes that 
+deal slashing damage, use a d6 as their damage die, and use your 
+Charisma instead of Strength for their attack and damage rolls.
+    The damage die of this attack increases when you reach certain 
+levels in this class. Its damage die becomes a d8 at 6th level, and a 
+d10 at 14th level. Additionally, starting at 6th level these attacks 
+count as magical for the purpose of overcoming resistance and 
+immunity to non-magical attacks and damage.",59.5,273.1,301.5,387.1,9.0,0,0,,,text
+Sorcerer - Vampiric Bloodline.pdf,1,6,Vampiric Regeneration,59.5,390.2,185.2,406.5,12.0,0,0,,,text
+Sorcerer - Vampiric Bloodline.pdf,1,7,"At 6th level, you gain a semblance of the regenerative abilities of a 
+vampire. At the start of each of your turns, you gain a number of 
+temporary hit points equal to a third of your sorcerer level if you 
+aren’t in sunlight or running water.",59.5,407.4,302.7,447.9,9.0,0,0,,,text
+Sorcerer - Vampiric Bloodline.pdf,1,8,Deadly Bite,59.5,450.9,122.8,467.3,12.0,0,0,,,text
+Sorcerer - Vampiric Bloodline.pdf,1,9,"Starting at 6th level, whenever you take the Attack action on your 
+turn and attack with your claws, you can make a second attack 
+with your bite as part of the same action. Your bite deals the same 
+damage as your claws, except its damage type is piercing. If you 
+hit a creature with your bite, you can spend 1 sorcery point to 
+regain 1 + your Charisma modifier hit points (minimum 1). If you 
+have the extra attack feature, these features don’t add together.",59.5,468.1,299.1,540.1,9.0,0,0,,,text
+Sorcerer - Vampiric Bloodline.pdf,1,10,Shapechanger,59.5,543.2,137.8,559.5,12.0,0,0,,,text
+Sorcerer - Vampiric Bloodline.pdf,1,11,"Starting at 14th level, you can use your bonus action to polymorph 
+into a Tiny bat or back into your true form. 
+    While in bat form, you can't speak, attack, or cast spells, your 
+walking speed is 5 feet, and you have a flying speed of 30 feet. 
+Your statistics, other than your size and speed, are unchanged. 
+Anything you are wearing or carrying transforms with you.",59.5,560.4,301.6,621.9,9.0,0,0,,,text
+Sorcerer - Vampiric Bloodline.pdf,1,12,Unholy Thrall,59.5,624.9,139.7,641.3,12.0,0,0,,,text
+Sorcerer - Vampiric Bloodline.pdf,1,13,"At 18th level, you gain the ability to raise a dead humanoid as 
+your vampiric thrall. If a humanoid that has been hit with your bite 
+within the past 10 minutes dies, you can bury the creature in the 
+ground and spend 5 sorcery points to begin an arcane ritual. After 
+1 hour, the creature rises as a vampire spawn under your control 
+(see page 298 of the Monster Manual).
+    At the end of each long rest, after you regain your sorcery 
+points, you can immediately spend 5 sorcery points to reestablish 
+your control over the spawn. If you choose not to, the spawn dies. 
+Raising a new spawn also causes the previous spawn to die.",59.5,642.1,302.2,745.6,9.0,0,0,,,text

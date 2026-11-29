@@ -9,13 +9,17 @@ import pandas as pd
 
 from dnd2json import config
 
-SRD = config.SRD_DIR
-OUT = config.GOLD_DIR / config.GOLD_SRD_FILE
+OUT_CSV = config.GOLD_DIR / config.GOLD_SRD_FILE
 
 
 def main():
-    subclasses = pd.read_json(SRD / "5e-SRD-Subclasses.json")
-    features = pd.read_json(SRD / "5e-SRD-Features.json")
+    """Write the SRD gold CSV and print its row counts per label.
+
+    Subclass descriptions are labelled class_description; every SRD feature, subclass
+    and base-class alike, is labelled feature. Empty texts are dropped.
+    """
+    subclasses = pd.read_json(config.SRD_DIR / "5e-SRD-Subclasses.json")
+    features = pd.read_json(config.SRD_DIR / "5e-SRD-Features.json")
 
     # Subclass intros. Description only: the one-line summary ("Channel Rage into Violent
     # Fury") is an SRD tagline that real PDFs don't have, and it used to be glued onto the
@@ -41,8 +45,8 @@ def main():
     combined["text"] = combined["text"].str.strip()
     combined = combined[combined["text"].str.len() > 0]
 
-    combined.to_csv(OUT, index=False, encoding="utf-8")
-    print(f"Wrote {len(combined)} rows to {OUT}")
+    combined.to_csv(OUT_CSV, index=False, encoding="utf-8")
+    print(f"Wrote {len(combined)} rows to {OUT_CSV}")
     print(combined["label"].value_counts().to_string())
 
 

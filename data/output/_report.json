@@ -1,5 +1,425 @@
 [
   {
+    "file": "acolelgeofflavour.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Flavour"
+    ],
+    "features": 6,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Chance.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Chance"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Chaos.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "College of Chaos"
+    ],
+    "features": 3,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Chaos_2.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Chaos"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Chivalry.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "College of Chivalry"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Command.pdf",
+    "status": "warnings",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Command"
+    ],
+    "features": 3,
+    "warnings": [
+      "College of Command: summary table lists features not found in the text: Gallant Leader"
+    ]
+  },
+  {
+    "file": "Bard - College of Crossroads.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Crossroads"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Drama.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Drama"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Eulogies.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Eulogies"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Fear.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "College of Fear"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Fine Art.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Fine Art"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Flavour.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Flavour"
+    ],
+    "features": 6,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Fools.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Fools"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Glory.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Glory"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Heroes.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "College of Heroes"
+    ],
+    "features": 3,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Liturgies.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "College of Liturgies"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Metal.pdf",
+    "status": "warnings",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Metal"
+    ],
+    "features": 5,
+    "warnings": [
+      "College of Metal: no level found for Revolution Rock"
+    ]
+  },
+  {
+    "file": "Bard - College of Passion.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Passion"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Puppetry.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Puppetry"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Radiance.pdf",
+    "status": "warnings",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Radiance"
+    ],
+    "features": 4,
+    "warnings": [
+      "College of Radiance: summary table lists features not found in the text: Stirring Performance"
+    ]
+  },
+  {
+    "file": "Bard - College of Reflections.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "College of Reflections"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Revelry.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Revelry"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Sirens.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of Sirens"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of Strongfolk.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "College of Strongfolk"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of the Shadowfell.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "College of the Shadowfell"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of the Voice.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of the Voice"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of the Wilds.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "College of the Wilds"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Bard - College of the Wind.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "College of the Wind"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Rogue - Assassin (Revised).pdf",
+    "status": "warnings",
+    "extraction": "text",
+    "subclasses": [
+      "Assassin (Revised)"
+    ],
+    "features": 5,
+    "warnings": [
+      "Assassin (Revised): no description found"
+    ]
+  },
+  {
+    "file": "Rogue - Blink.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "Blink"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Rogue - Chameleon.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "Chameleon"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Rogue - Devout Inquisitor.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "Devout Inquisitor"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Rogue - Divine Avenger.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "Divine Avenger"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Rogue - Infiltrator.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "Infiltrator"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Rogue - Influencer.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "Influencer"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Rogue - Mad Dog.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "Mad Dog"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Rogue - Magician Archetype.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "Magician Archetype"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Rogue - Marauder.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "Marauder"
+    ],
+    "features": 6,
+    "warnings": []
+  },
+  {
+    "file": "Rogue - Marksman V.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "Marksman V"
+    ],
+    "features": 6,
+    "warnings": []
+  },
+  {
+    "file": "Sorcerer - Ironmonger.pdf",
+    "status": "warnings",
+    "extraction": "ocr",
+    "subclasses": [
+      "Ironmonger"
+    ],
+    "features": 6,
+    "warnings": [
+      "Ironmonger: no level found for Iron Spells"
+    ]
+  },
+  {
+    "file": "Sorcerer - The Cataclysm.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "The Cataclysm"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
     "file": "Sorcerer - The Chained.pdf",
     "status": "warnings",
     "extraction": "ocr",
@@ -10,5 +430,246 @@
     "warnings": [
       "The Chained: no level found for Eldritch Spells"
     ]
+  },
+  {
+    "file": "Sorcerer - Unfinished Artifact Origin.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "Unfinished Artifact Origin"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Sorcerer - Vampiric Bloodline.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "Vampiric Bloodline"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Sorcerer - Vampiric Soul.pdf",
+    "status": "warnings",
+    "extraction": "ocr",
+    "subclasses": [
+      "Vampiric Soul"
+    ],
+    "features": 6,
+    "warnings": [
+      "Vampiric Soul: no level found for Vampiric Spells"
+    ]
+  },
+  {
+    "file": "Wizard - Cavalary.pdf",
+    "status": "warnings",
+    "extraction": "ocr",
+    "subclasses": [
+      "Cavalary"
+    ],
+    "features": 6,
+    "warnings": [
+      "Cavalary: no level found for New Proficiencies"
+    ]
+  },
+  {
+    "file": "Wizard - Chocolatier.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "Chocolatier"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Wizard - Combat Magic.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "Combat Magic"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Wizard - Community College.pdf",
+    "status": "warnings",
+    "extraction": "ocr",
+    "subclasses": [
+      "Community College"
+    ],
+    "features": 5,
+    "warnings": [
+      "Community College: no description found"
+    ]
+  },
+  {
+    "file": "Wizard - Fleshwarping.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "Fleshwarping"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Wizard - School of Demonology.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "School of Demonology"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Wizard - School of Forbidden Magic.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "School of Forbidden Magic"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Wizard - School of Gun Magic.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "School of Gun Magic"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Wizard - School of Hex Magic.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "School of Hex Magic"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Wizard - School of Mimic Magic.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "School of Mimic Magic"
+    ],
+    "features": 4,
+    "warnings": []
+  },
+  {
+    "file": "Wizard - School of Mythos.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "School of Mythos"
+    ],
+    "features": 6,
+    "warnings": []
+  },
+  {
+    "file": "Wizard - School of Realiturgy.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "School of Realiturgy"
+    ],
+    "features": 6,
+    "warnings": []
+  },
+  {
+    "file": "Wizard - School of the Transmutaition.pdf",
+    "status": "warnings",
+    "extraction": "text",
+    "subclasses": [
+      "School of the Transmutaition"
+    ],
+    "features": 4,
+    "warnings": [
+      "School of the Transmutaition: no description found"
+    ]
+  },
+  {
+    "file": "Wizard - School of the Unseen.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "School of the Unseen"
+    ],
+    "features": 6,
+    "warnings": []
+  },
+  {
+    "file": "Wizard - Schools of Reawakening & Hemomancy.pdf",
+    "status": "warnings",
+    "extraction": "text",
+    "subclasses": [
+      "School of Reawakening",
+      "School of Hemomancy"
+    ],
+    "features": 10,
+    "warnings": [
+      "file holds 2 subclasses: School of Reawakening, School of Hemomancy"
+    ]
+  },
+  {
+    "file": "Wizard - Silver Mage.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "Silver Mage"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Wizard - Spell Thief.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "Spell Thief"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Wizard - Spycraft.pdf",
+    "status": "ok",
+    "extraction": "ocr",
+    "subclasses": [
+      "Spycraft"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Wizard - Theurgy.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "Theurgy"
+    ],
+    "features": 5,
+    "warnings": []
+  },
+  {
+    "file": "Wizard - Universalist.pdf",
+    "status": "ok",
+    "extraction": "text",
+    "subclasses": [
+      "Universalist"
+    ],
+    "features": 4,
+    "warnings": []
   }
 ]

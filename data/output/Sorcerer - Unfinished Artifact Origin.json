@@ -1,0 +1,41 @@
+{
+  "source_file": "Sorcerer - Unfinished Artifact Origin.pdf",
+  "extraction": "text",
+  "subclasses": [
+    {
+      "name": "Unfinished Artifact Origin",
+      "class": "Sorcerer",
+      "description": "A powerful artifact was unfinished before it fused itself to you, melding with your flesh and granting you it’s strength. In an effort to completes itself it can copy the forms of other magical items letting you borrow their powers.",
+      "features": [
+        {
+          "name": "Fused",
+          "level": 1,
+          "description": "From 1st level, you are fused with what would have been a powerful artifact, but unfinished and raw its potent magic have rooted deep in you, permanently taking one of your attunement slots. The artifact fuses with your body losing it’s original form.\n\nChoose a non-consumable common or uncommon magical item that you and your DM agree on as the base form of your artifact, it loses it’s physical form as it melds with you, any magical effects it had are now passed to you. As an example choosing a +1 Shield as your artifact would mean you gain it’s magical effect of a +1 bonus to AC but not the +2 bonus to AC from it’s physical properties as a shield."
+        },
+        {
+          "name": "Reforge",
+          "level": 6,
+          "description": "Starting at 6th level, you gain the spell Identify, which you treat as a sorcerer spell and can cast without material components.\n\nWhen you cast Identify on a non-consumable magic item you can Reforge the powers you gained from the artifact Fused to you by copying this magic items power. You can only copy one items power at a time and you don’t have access to your original Fused artifacts power until you lose your new powers, which you can do voluntarilywith a bonus action. The rarity of the item you can copy and the length of time you can maintain that power is determined byyour level as seen in this table.\n\nReforge is temporary and doesn't replace your Fused artifacts power."
+        },
+        {
+          "name": "Upgrade",
+          "level": 14,
+          "description": "At 14th level, your Fused artifact evolves gaining the powers of a rare magical item that you and your DM agree on in addition to your original artifact without taking another attunement slot."
+        },
+        {
+          "name": "Mercurial Form",
+          "level": 18,
+          "description": "Beginning at 18th level, the powers you have borrowed flow freelywithin you. You can cast Identify directly on yourself and summon an items power of very rare rarity or lower that you have identified in the past. This follows the same time rules as Reforge."
+        }
+      ],
+      "extra_sections": [],
+      "tables": [
+        {
+          "title": null,
+          "text": "6th Common indefinite 6th Uncommon 1 week 6th Rare 24 hours 11th Very Rare 1 hour 17th Legendary 1 min. 20th Artifact 1 round"
+        }
+      ]
+    }
+  ],
+  "warnings": []
+}

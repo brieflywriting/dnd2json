@@ -7,7 +7,7 @@ pattern until every case passes. That way an old case can't silently break.
 import pytest
 
 from dnd2json.pipeline import patterns
-from dnd2json.pipeline.clean import repair_ocr
+from dnd2json.pipeline.clean import repair_ocr_digits
 
 
 @pytest.mark.parametrize("text, level", [
@@ -45,7 +45,7 @@ def test_leading_level_line_splits_only_before_a_new_sentence():
 ])
 def test_level_grant(text, level):
     match = patterns.LEVEL_GRANT.search(text) or patterns.LEVEL_IN_TEXT.search(text)
-    assert match and patterns.level_number(match) == level
+    assert match and patterns.level_from_match(match) == level
 
 
 def test_level_grant_ignores_spell_levels():
@@ -93,4 +93,4 @@ def test_section_header_ignores_feature_names(text):
     ("1 4th-level College of Fools feature", "14th-level College of Fools feature"),
 ])
 def test_ocr_repairs(raw, fixed):
-    assert repair_ocr(raw) == fixed
+    assert repair_ocr_digits(raw) == fixed

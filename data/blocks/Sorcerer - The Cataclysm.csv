@@ -1,0 +1,49 @@
+doc_id,page,block_idx,text,x0,y0,x1,y1,font_size,is_bold,is_italic,layout_label,ocr_score,source
+Sorcerer - The Cataclysm.pdf,1,0,SORCEROUS ORIGIN:The CatAclysm,46.1,208.3,472.8,230.4,23.0,,,doc_title,0.916,ocr
+Sorcerer - The Cataclysm.pdf,1,1,"any warlord has taken tithes of children to fuel war or feud,but those who show magical potential are trained even more ruthlessly to make them living weapons of war.Swords are useless,armour dead weight and their fellow soldiers are",132.0,242.9,275.0,320.6,8.6,,,text,0.999,ocr
+Sorcerer - The Cataclysm.pdf,1,2,little moret than an annoyance.,46.1,322.6,167.0,330.7,11.0,,,text,0.987,ocr
+Sorcerer - The Cataclysm.pdf,1,3,CATACLYSMIC MAGIC,46.6,343.2,175.2,353.8,13.7,,,paragraph_title,0.988,ocr
+Sorcerer - The Cataclysm.pdf,1,4,"At 1st level, your birthright of desolation manifests in destructive magic.",45.6,361.9,255.8,382.6,10.1,,,text,0.992,ocr
+Sorcerer - The Cataclysm.pdf,1,5,"You learn additional spells when you reach certain levels in this class, as shown on the Cataclysm Spells table. Each of these spells counts as a sorcerer spell for you, but it doesn't count against the number of sorcerer spells you know.",45.1,385.4,279.4,439.7,9.6,,,text,0.99,ocr
+Sorcerer - The Cataclysm.pdf,1,6,BLOODTHIRSTING AEGIS,46.6,577.4,192.0,587.5,13.0,,,paragraph_title,0.885,ocr
+Sorcerer - The Cataclysm.pdf,1,7,"Starting at 1st level when you choose this class option,your magic can surge in an effort to protect you. Whenever you take damage, you can expend a spell slot to reduce the damage by 1d10 for each level of the spell slot consumed.",45.1,596.2,279.4,639.4,10.1,,,text,0.984,ocr
+Sorcerer - The Cataclysm.pdf,1,8,Only spell slots gained from your sorcerer levels can be used in this way.,45.6,642.2,276.0,662.9,11.0,,,text,0.981,ocr
+Sorcerer - The Cataclysm.pdf,1,9,SYMBoLOF CONQUEST,46.1,674.4,184.3,685.4,15.8,,,paragraph_title,0.732,ocr
+Sorcerer - The Cataclysm.pdf,1,10,"Starting at 6th level, your magic is more destructive than any other's. When you cast a spell that has an area of effect,you can spend 1 Sorcery Point to modify the spell's area depending on what type of area the spell creates.",45.1,693.6,281.8,737.3,11.5,,,text,0.987,ocr
+Sorcerer - The Cataclysm.pdf,1,11,"You can apply these effects more than once to a spell,although you must spend a Sorcery Point for each additional effect.",308.6,345.1,529.4,376.3,10.1,,,text,0.993,ocr
+Sorcerer - The Cataclysm.pdf,1,12,"In addition, while concentrating on a sorcerer spell, you gain a +1 bonus to your AC. At 14th level, this bonus increases to +2.",308.6,380.2,538.6,411.4,11.0,,,text,0.987,ocr
+Sorcerer - The Cataclysm.pdf,1,13,HORDE WALKER,309.6,424.3,406.6,434.4,14.4,,,paragraph_title,0.785,ocr
+Sorcerer - The Cataclysm.pdf,1,14,"Beginning at 14th level, your defensive power grows when fueled by magic. Whenever you cast a spell, you subtract your proficiency bonus from all damage you take (except for psychic damage) until the start of your next turn.",308.2,443.5,539.5,486.7,10.6,,,text,0.991,ocr
+Sorcerer - The Cataclysm.pdf,1,15,"In addition, whenever you use your Combat Casting ability, your speed increases by 5 feet until the end of your next turn.",308.2,489.6,539.0,520.8,11.0,,,text,0.978,ocr
+Sorcerer - The Cataclysm.pdf,1,16,Utter Dominion,309.6,532.8,419.5,543.4,14.4,,,paragraph_title,0.919,ocr
+Sorcerer - The Cataclysm.pdf,1,17,"At 18th level, you can wade into a war and come out unscathed. You gain resistance to bludgeoning, slashing and piercing damage. You can also use your Combat Casting ability without expending a spell slot, acting as though you expended a 1st level spell slot.",308.6,552.0,530.9,607.2,10.1,,,text,0.994,ocr
+Sorcerer - The Cataclysm.pdf,1,18,"In addition, whenever you roll initiative, you can immediately cast a spell, regardless of your position in the turn order. The spell must have a range of self and must have a casting time of either 1 action or 1 bonus action.",308.2,610.1,538.6,653.3,9.6,,,text,0.988,ocr
+Sorcerer - The Cataclysm.pdf,1,19,Art Credit,325.0,687.8,384.5,698.4,13.0,,,paragraph_title,0.85,ocr
+Sorcerer - The Cataclysm.pdf,1,20,"""Burning Forest"" by Ed Laag 
+plated veil can be found in Thudnfer's Spell 
+Workshop",325.9,702.7,515.0,733.9,13.9,,,text,0.992,ocr
+Sorcerer - The Cataclysm.pdf,1,21,I,49.4,241.9,132.0,315.4,59.5,,,image,0.245,ocr
+Sorcerer - The Cataclysm.pdf,1,22,CATACLYSM SPELLS,46.6,451.2,141.1,460.8,11.5,,,figure_title,0.778,ocr
+Sorcerer - The Cataclysm.pdf,1,23,"Spells
+Sorcerer Level
+1st
+bane, zephyr strike
+3rd
+shatter, spiritual weapon
+5th
+call lightning, erupting earth
+7th
+storm sphere, wall of fire
+9th
+plated veil*, steel wind strike",46.6,469.4,282.7,563.5,13.7,,,table,0.994,ocr
+Sorcerer - The Cataclysm.pdf,1,24,"Area Type
+Effects
+The length increases by 5 feet
+Cone
+The dimensions of the cube increases by
+Cube
+5 feet
+The length increases by 10 feet
+Line
+Sphere/Radius
+The radius increases by 5 feet",310.1,240.5,545.8,331.2,12.5,,,table,0.985,ocr

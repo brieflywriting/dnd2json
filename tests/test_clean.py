@@ -14,9 +14,9 @@ def block(text, x0=50, y0=0, x1=280, y1=10, size=9.0, page=1, source="text", **e
 
 
 def test_unwrap_joins_lines_and_keeps_bullets():
-    unwrapped = clean.unwrap("You gain\nproficiency in some-\nthing.")
+    unwrapped = clean.unwrap_lines("You gain\nproficiency in some-\nthing.")
     assert unwrapped == "You gain proficiency in something."
-    assert clean.unwrap("benefits:\n• One\n• Two") == "benefits:\n• One\n• Two"
+    assert clean.unwrap_lines("benefits:\n• One\n• Two") == "benefits:\n• One\n• Two"
 
 
 def test_normalize_text_adds_missing_spaces_and_bullets():
@@ -32,7 +32,7 @@ def test_order_columns_reads_left_column_first():
         block("left top", x0=50, x1=290, y0=40, y1=50),
         block("left bottom", x0=50, x1=290, y0=200, y1=210),
     ])
-    assert list(clean.order_columns(df)["text"]) == [
+    assert list(clean.reorder_columns(df)["text"]) == [
         "left top", "left bottom", "right top", "right bottom"]
 
 
@@ -43,7 +43,7 @@ def test_order_columns_keeps_caption_with_full_width_table():
         block("Table Title", x0=50, x1=180, y0=340, y1=352),       # narrow, above the table
         block("full width table row", x0=50, x1=560, y0=360, y1=370),
     ])
-    assert list(clean.order_columns(df)["text"]) == [
+    assert list(clean.reorder_columns(df)["text"]) == [
         "left para", "right para", "Table Title", "full width table row"]
 
 

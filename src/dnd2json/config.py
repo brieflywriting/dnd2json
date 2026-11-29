@@ -1,4 +1,4 @@
-"""Paths and settings shared by the pipeline, in one place.
+"""Every path and data file name the project uses, in one place.
 
 Every other module imports its paths from here, so moving a folder means changing one line.
 All paths are absolute (built from this file's location), so the code works no matter

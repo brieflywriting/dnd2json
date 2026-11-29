@@ -20,7 +20,8 @@ class Feature(BaseModel):
 
 
 class ExtraSection(BaseModel):
-    """Text that belongs to the subclass but isn't a feature: lore, sidebars, stat blocks."""
+    """Text that belongs to the subclass but isn't a feature: lore and sidebars, stat
+    blocks, spell descriptions, or a preamble (intro text that isn't the description)."""
 
     name: str
     kind: str = Field(description="'lore', 'stat_block', 'spell' or 'preamble'")
@@ -28,13 +29,15 @@ class ExtraSection(BaseModel):
 
 
 class Table(BaseModel):
-    """A table from the document, as plain text rows (structure isn't recovered yet)."""
+    """A table from the document, as plain text (rows and cells aren't recovered yet)."""
 
     title: str | None = None
     text: str
 
 
 class Subclass(BaseModel):
+    """One subclass: its name, class, description, features and the rest of its text."""
+
     # "class" is a Python keyword, so the field is class_name and serialised as "class".
     model_config = ConfigDict(populate_by_name=True)
 
@@ -55,5 +58,5 @@ class Document(BaseModel):
     warnings: list[str] = Field([], description="Soft problems worth a human look")
 
     def to_json(self) -> str:
-        # by_alias: write "class", not "class_name".
+        """The document as indented JSON, with "class" (not "class_name") as the key."""
         return self.model_dump_json(by_alias=True, indent=2)

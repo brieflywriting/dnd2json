@@ -1,4 +1,9 @@
-"""Step 3: one fair test for every model.
+"""Compare the candidate models in models.py under one identical test (PLAN step 3).
+
+Each model is cross-validated with StratifiedGroupKFold, grouped by doc_id, on the real
+blocks of 5e-OCR-Combined.csv; the SRD blocks are added to every training fold but never
+scored. This is repeated for every seed in SEEDS. Prints a report per model and a
+summary ranked by macro-F1.
 
 Run:  dnd2json evaluate                (all models)
       dnd2json evaluate dummy rules    (only these)
@@ -15,8 +20,6 @@ from sklearn.model_selection import StratifiedGroupKFold
 from dnd2json import config
 from dnd2json.classifier.models import MODELS
 
-DATA = config.GOLD_DIR
-
 LABELS = ["class_description", "feature"]
 
 # Every model is cross-validated once per seed. One seed's folds can be lucky or unlucky;
@@ -24,10 +27,15 @@ LABELS = ["class_description", "feature"]
 SEEDS = [42, 0, 1, 2, 3]
 
 
-def load_data():
-    """Return (real, srd): real blocks are scored on, SRD blocks are extra training data only."""
-    real = pd.read_csv(DATA / "5e-OCR-Combined.csv").dropna(subset=["text"])
-    srd = pd.read_csv(DATA / "5e-SRD-Combined.csv").dropna(subset=["text"])
+def load_evaluation_data():
+    """Return (real, srd) DataFrames, each with a `source` column added.
+
+    real: 5e-OCR-Combined.csv, the blocks models are scored on. srd: the SRD gold file,
+    extra training data only. 5e-OCR-CombinedNewClasses.csv is deliberately not used
+    here (it was meant as a hold-out, see docs/DECISIONS.md).
+    """
+    real = pd.read_csv(config.GOLD_DIR / "5e-OCR-Combined.csv").dropna(subset=["text"])
+    srd = pd.read_csv(config.GOLD_DIR / config.GOLD_SRD_FILE).dropna(subset=["text"])
 
     # Data contract (1.3): every row knows where it came from.
     real["source"] = "real"
@@ -36,9 +44,19 @@ def load_data():
     return real.reset_index(drop=True), srd.reset_index(drop=True)
 
 
-def cross_validate(make_model, real, srd, n_splits=5, seed=42):
-    """Return (y_pred, fold_scores): one out-of-fold prediction per real block, and
-    macro-F1 per fold."""
+def cross_validate_model(make_model, real, srd, n_splits=5, seed=42):
+    """Cross-validate one model on the real blocks, grouped by document.
+
+    Args:
+        make_model: function returning a fresh, unfitted model (one per fold).
+        real: the blocks to score; folds never split a doc_id.
+        srd: added to every training fold, never scored.
+        n_splits, seed: StratifiedGroupKFold settings.
+
+    Returns:
+        (y_pred, fold_scores): one out-of-fold prediction per real block, and the
+        macro-F1 of each fold.
+    """
     cv = StratifiedGroupKFold(n_splits, shuffle=True, random_state=seed)
     y_pred = np.empty(len(real), dtype=object)
     y_true = real["label"].to_numpy()
@@ -62,8 +80,9 @@ def cross_validate(make_model, real, srd, n_splits=5, seed=42):
     return y_pred, fold_scores
 
 
-def report(name, y_true, y_pred, fold_scores):
-    """Print classification_report + confusion matrix + macro-F1. Return macro-F1."""
+def print_report(name, y_true, y_pred, fold_scores):
+    """Print the classification report, confusion matrix, macro-F1, error count and the
+    mean ± std of `fold_scores`. Returns (macro_f1, n_errors)."""
     print(f"=== {name} ===")
     print(classification_report(y_true, y_pred, zero_division=0))
 
@@ -82,6 +101,10 @@ def report(name, y_true, y_pred, fold_scores):
 
 
 def main(argv=None):
+    """Evaluate the models named in `argv` (default: all of MODELS) and print a summary.
+
+    Unknown names print the valid choices and nothing is run.
+    """
     if argv is None:
         argv = sys.argv[1:]          # words typed after the command; [0] is the script itself
 
@@ -93,7 +116,7 @@ def main(argv=None):
         print(f"Choose from: {', '.join(MODELS)}")
         return
 
-    real, srd = load_data()          # once, so every model sees the same data
+    real, srd = load_evaluation_data()          # once, so every model sees the same data
 
     results = {}
     for name in names:
@@ -101,11 +124,11 @@ def main(argv=None):
         # every seed, so it reflects both fold luck and split luck.
         all_fold_scores = []
         for seed in SEEDS:
-            y_pred_seed, fold_scores = cross_validate(MODELS[name], real, srd, seed=seed)
+            y_pred_seed, fold_scores = cross_validate_model(MODELS[name], real, srd, seed=seed)
             all_fold_scores += fold_scores
             if seed == SEEDS[0]:
                 y_pred = y_pred_seed
-        macro_f1, n_errors = report(name, real["label"], y_pred, all_fold_scores)
+        macro_f1, n_errors = print_report(name, real["label"], y_pred, all_fold_scores)
         results[name] = (macro_f1, n_errors, np.mean(all_fold_scores), np.std(all_fold_scores))
         print()
 

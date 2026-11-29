@@ -2,8 +2,8 @@
 (class_description) or states rules (feature).
 
 The model is `words_only` from models.py (TF-IDF + logistic regression): it won the
-comparison in evaluate.py. This module trains it on all labelled data, saves it to
-data/models/, and loads it for the pipeline.
+comparison in evaluate.py. train_and_save() fits it on all labelled data and saves it to
+data/models/; BlockClassifier loads it for the pipeline.
 
 Why it's needed when the layout already shows headings: a heading only says "a new
 section starts here", not what kind. The classifier tells an intro or a lore sidebar
@@ -25,16 +25,20 @@ from dnd2json.errors import ModelNotTrainedError
 from dnd2json.pipeline.clean import normalize_text
 
 LABELS = ["class_description", "feature"]  # what the model predicts; "other" is rule-based
-DESCRIPTION = "class_description"
+DESCRIPTION_LABEL = "class_description"
 
 
 def load_training_data() -> pd.DataFrame:
-    """All labelled blocks the model may learn from: real (OCR) blocks + SRD blocks.
+    """All labelled blocks the model learns from, as a `text`, `label` DataFrame.
 
-    Blocks labelled `other` (see LABELS.md) are left out: the model only separates
-    descriptions from features; page furniture is handled by rules in pipeline/roles.py.
-    Texts go through the same normalisation as pipeline blocks, so the model sees
-    training text in the same shape as the text it will classify.
+    Reads config.GOLD_REAL_FILES (real documents) and config.GOLD_SRD_FILE; a missing file
+    is skipped with a warning. Blocks labelled `other` (see docs/LABELS.md) are left out:
+    the model only separates descriptions from features; page furniture is handled by
+    rules in pipeline/roles.py. Texts go through the pipeline's normalize_text(), so the
+    model sees training text in the same shape as the text it will classify.
+
+    Raises:
+        FileNotFoundError: none of the training files exists.
     """
     files = [config.GOLD_DIR / name for name in config.GOLD_REAL_FILES]
     files.append(config.GOLD_DIR / config.GOLD_SRD_FILE)
@@ -53,8 +57,14 @@ def load_training_data() -> pd.DataFrame:
     return data.reset_index(drop=True)
 
 
-def train(save_to=config.MODEL_PATH) -> dict:
-    """Fit the model on all training data and save it. Returns the saved metadata."""
+def train_and_save(save_to=config.MODEL_PATH) -> dict:
+    """Fit words_only on load_training_data() and save it with joblib to `save_to`.
+
+    The file holds {"model": the fitted pipeline, "meta": metadata}.
+
+    Returns:
+        The metadata: trained_at, sklearn_version, rows, label_counts.
+    """
     data = load_training_data()
     model = make_words_only()
     model.fit(data[["text"]], data["label"])
@@ -70,7 +80,13 @@ def train(save_to=config.MODEL_PATH) -> dict:
 
 
 class BlockClassifier:
-    """The trained model, loaded once and reused for every document."""
+    """The trained model, loaded once from `path` and reused for every document.
+
+    Warns if the model was saved by another scikit-learn version.
+
+    Raises:
+        ModelNotTrainedError: the file is missing or can't be loaded.
+    """
 
     def __init__(self, path=config.MODEL_PATH):
         if not path.exists():
@@ -88,10 +104,11 @@ class BlockClassifier:
                 f", running {sklearn.__version__}. Retrain if predictions look off.",
                 stacklevel=2)
         classes = list(self.model.classes_)
-        self._description_column = classes.index(DESCRIPTION)
+        self._description_column = classes.index(DESCRIPTION_LABEL)
 
-    def description_probability(self, texts) -> np.ndarray:
-        """P(class_description) for each text; 1 - that is P(feature)."""
+    def predict_description_probability(self, texts) -> np.ndarray:
+        """P(class_description) for each text, as an array in input order (empty input ->
+        empty array). 1 minus it is P(feature). Texts should be normalize_text()ed."""
         texts = list(texts)
         if not texts:
             return np.array([])

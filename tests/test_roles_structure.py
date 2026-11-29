@@ -43,16 +43,16 @@ def test_parse_filename():
 
 
 def test_fix_case():
-    assert structure.fix_case("COLLEGe Of CHaNCE") == "College of Chance"
-    assert structure.fix_case("Extra ATtack") == "Extra Attack"
-    assert structure.fix_case("Embrace the Chaos") == "Embrace the Chaos"  # untouched
+    assert structure.fix_broken_casing("COLLEGe Of CHaNCE") == "College of Chance"
+    assert structure.fix_broken_casing("Extra ATtack") == "Extra Attack"
+    assert structure.fix_broken_casing("Embrace the Chaos") == "Embrace the Chaos"  # untouched
 
 
 def test_same_name_ignores_prefixes_and_ocr_noise():
-    assert structure.same_name("Roguish Archetype: Mad Dog", "Mad Dog")
-    assert structure.same_name("SCHoOLOF MIMIC MAGIC", "School of Mimic Magic")
-    assert structure.same_name("WIZARD COMmUNITY COLLEGE", "Community College")
-    assert not structure.same_name("College of Sirens Spells", "Siren's Song")
+    assert structure.names_match("Roguish Archetype: Mad Dog", "Mad Dog")
+    assert structure.names_match("SCHoOLOF MIMIC MAGIC", "School of Mimic Magic")
+    assert structure.names_match("WIZARD COMmUNITY COLLEGE", "Community College")
+    assert not structure.names_match("College of Sirens Spells", "Siren's Song")
 
 
 def test_split_heading_level():
@@ -143,4 +143,5 @@ def test_features_sorted_by_level():
     features = [structure.Feature(name="Late", level=17, description=""),
                 structure.Feature(name="Early", level=3, description=""),
                 structure.Feature(name="Unknown", level=None, description="")]
-    assert [f.name for f in structure.order_features(features)] == ["Early", "Unknown", "Late"]
+    ordered = structure.sort_features_by_level(features)
+    assert [f.name for f in ordered] == ["Early", "Unknown", "Late"]

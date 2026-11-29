@@ -1,4 +1,8 @@
-"""Step 4.2: hand-made features for one block of text."""
+"""Hand-made numeric features of a text block (PLAN step 4.2).
+
+Used by the hand_lr, hand+words and hand+words+chars candidates in models.py, and the
+patterns by RulesClassifier. The pipeline's own model (words_only) doesn't use them.
+"""
 
 import re
 
@@ -29,7 +33,7 @@ FEATURE_NAMES = [
     "ends_with_period",
     "digit_frac",
     "upper_frac",
-    "has_level",
+    "mentions_level",
     "has_run_in",
     "you_rate",
     "they_rate",
@@ -38,17 +42,19 @@ FEATURE_NAMES = [
 ]
 
 
-def has_level(text: str) -> bool:
+def mentions_level(text: str) -> bool:
+    """True if the text mentions a numbered level anywhere ("3rd-level", "level 3")."""
     # search, not match: the level can be anywhere in the block, not only at the start.
     return LEVEL_PATTERN.search(text) is not None
 
 
 def _safe_div(top: float, bottom: float) -> float:
+    """top / bottom, or 0.0 when bottom is 0."""
     return top / bottom if bottom else 0.0
 
 
-def block_features(text: str) -> list[float]:
-    """One block -> a fixed-length list of numbers."""
+def compute_block_features(text: str) -> list[float]:
+    """The FEATURE_NAMES values for one block, in that order."""
     stripped = text.strip()
     lines = [line for line in stripped.splitlines() if line.strip()]
     # OCR uses curly apostrophes; straighten them so "you’re" counts as "you're".
@@ -61,7 +67,7 @@ def block_features(text: str) -> list[float]:
         float(stripped.endswith(".")),
         _safe_div(sum(ch.isdigit() for ch in stripped), len(stripped)),
         _safe_div(sum(ch.isupper() for ch in letters), len(letters)),
-        float(has_level(stripped)),
+        float(mentions_level(stripped)),
         float(RUN_IN_PATTERN.match(stripped) is not None),
         _safe_div(sum(w in SECOND_PERSON for w in words), len(words)),
         _safe_div(sum(w in THIRD_PERSON for w in words), len(words)),
@@ -71,6 +77,6 @@ def block_features(text: str) -> list[float]:
     ]
 
 
-def hand_features(X: pd.DataFrame) -> np.ndarray:
-    """DataFrame with a `text` column -> 2-D array, one row per block."""
-    return np.array([block_features(text) for text in X["text"]], dtype=float)
+def hand_features_matrix(X: pd.DataFrame) -> np.ndarray:
+    """DataFrame with a `text` column -> float array of shape (blocks, len(FEATURE_NAMES))."""
+    return np.array([compute_block_features(text) for text in X["text"]], dtype=float)

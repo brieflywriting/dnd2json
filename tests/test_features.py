@@ -1,6 +1,11 @@
 import pytest
 
-from dnd2json.classifier.features import FEATURE_NAMES, RUN_IN_PATTERN, block_features, has_level
+from dnd2json.classifier.features import (
+    FEATURE_NAMES,
+    RUN_IN_PATTERN,
+    compute_block_features,
+    mentions_level,
+)
 
 # Idea of this file: regexes fail silently. A wrong pattern doesn't crash anything; it just
 # makes the model a bit worse and you never find out why. These tests pin down exactly
@@ -24,12 +29,12 @@ SHOULD_NOT_MATCH = [
 
 @pytest.mark.parametrize("text", SHOULD_MATCH)
 def test_level_pattern_matches(text):
-    assert has_level(text)
+    assert mentions_level(text)
 
 
 @pytest.mark.parametrize("text", SHOULD_NOT_MATCH)
 def test_level_pattern_ignores(text):
-    assert not has_level(text)
+    assert not mentions_level(text)
 
 
 def test_run_in_heading():
@@ -39,5 +44,5 @@ def test_run_in_heading():
 
 
 def test_block_features_shape():
-    assert len(block_features("At 3rd level, you gain 2d6.")) == len(FEATURE_NAMES)
-    assert len(block_features("")) == len(FEATURE_NAMES)  # empty text mustn't crash
+    assert len(compute_block_features("At 3rd level, you gain 2d6.")) == len(FEATURE_NAMES)
+    assert len(compute_block_features("")) == len(FEATURE_NAMES)  # empty text mustn't crash

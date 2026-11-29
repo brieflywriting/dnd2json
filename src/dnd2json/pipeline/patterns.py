@@ -80,7 +80,7 @@ LEADING_LEVEL_LINE = re.compile(
 # "Beginning when you select this school at 2nd level", "From 14th level", "Also at 3rd
 # level", "When you reach 6th level", "Beginning at level 3". Only phrases that grant the
 # feature: "a spell of 1st level" doesn't match, because "of" isn't a lead-in word.
-# The level is in group 1 or group 2 (see _LEVEL); use level_number() to read it.
+# The level is in group 1 or group 2 (see _LEVEL); use level_from_match() to read it.
 LEVEL_IN_TEXT = re.compile(rf"\b(?:at|from|by|reach|reaching|reaches)\s+{_LEVEL}",
                            re.IGNORECASE)
 
@@ -92,7 +92,7 @@ LEVEL_GRANT = re.compile(
     re.IGNORECASE)
 
 
-def level_number(match: re.Match) -> int:
+def level_from_match(match: re.Match) -> int:
     """The level from a LEVEL_IN_TEXT / LEVEL_GRANT match, whichever word order it used."""
     return int(next(group for group in match.groups() if group))
 

@@ -1,13 +1,14 @@
-"""Stage 2: make extracted blocks usable.
+"""Stage 2: clean the stage-1 blocks so later stages can trust their text and order.
 
-Input: the blocks CSV from stage 1 (extract.py). Output: the same table, but
-  1. in real reading order (two-column pages read column by column),
-  2. without junk (OCR fragments of artwork, empty blocks),
-  3. with drop caps glued back onto their word ("C" + "haotic" -> "Chaotic"),
-  4. with repaired text: lines unwrapped, OCR digit errors fixed, missing spaces added,
-  5. with level lines split off the paragraph they were glued to.
-
-The original text is kept in `raw_text`, because tables need their line breaks.
+load_blocks() reads a blocks CSV; clean_blocks() then runs these steps, in this order:
+  1. text repair: OCR digit errors fixed ("1Oth" -> "10th"), lines unwrapped, missing
+     spaces added. The text with its original line breaks is kept in `raw_text`, because
+     tables need them;
+  2. reading order (text-layer PDFs only): two-column pages read column by column;
+  3. drop caps glued back onto their word ("C" + "haotic" -> "Chaotic");
+  4. junk removed (page numbers, stray marks, OCR fragments of artwork);
+  5. level lines split off the paragraph they were glued to;
+and finally renumbers block_idx in the new order.
 """
 
 import math
@@ -37,7 +38,15 @@ PARAGRAPH_MIN_CHARS = 80
 
 
 def load_blocks(csv_path) -> pd.DataFrame:
-    """Read a stage-1 CSV. Empty cells stay empty strings, not NaN, for easy string ops."""
+    """Read a stage-1 blocks CSV into a DataFrame.
+
+    Text columns keep empty cells as "" (not NaN), for easy string operations.
+    Coordinates, font_size and ocr_score become floats (NaN where empty); is_bold and
+    is_italic become 0/1 integers.
+
+    Raises:
+        NoBlocksError: the CSV has no rows.
+    """
     df = pd.read_csv(csv_path, keep_default_na=False, encoding="utf-8")
     if df.empty:
         raise NoBlocksError(f"{csv_path} has no blocks")
@@ -50,13 +59,14 @@ def load_blocks(csv_path) -> pd.DataFrame:
     return df
 
 
-def body_font_size(df: pd.DataFrame) -> float:
-    """The size of normal paragraph text in this document.
+def estimate_body_font_size(df: pd.DataFrame) -> float:
+    """Estimate the font size of normal paragraph text in this document, in whole points.
 
-    Taken as the size covering the most characters among paragraph-length blocks:
-    headings and tables are rarer and shorter, so they can't win.
+    Among blocks of at least PARAGRAPH_MIN_CHARS characters (all blocks, if none is that
+    long), the rounded size covering the most characters wins: headings and tables are
+    rarer and shorter, so they can't. Returns NaN if no block has a font size.
     """
-    
+
     paragraphs = df[df["text"].str.len() >= PARAGRAPH_MIN_CHARS].dropna(subset=["font_size"])
     #checking if paragrarphs were too short - formatting issues, /n's everywhere, etc.
     if paragraphs.empty:
@@ -70,22 +80,21 @@ def body_font_size(df: pd.DataFrame) -> float:
 
 
 # =========================================================================================
-# 1. Reading order
+# Reading order
 # =========================================================================================
-def order_columns(df: pd.DataFrame) -> pd.DataFrame:
-    """Reorder text-layer blocks page by page into column reading order.
+def reorder_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Reorder blocks page by page into two-column reading order.
 
     Many PDFs store their content in reading order already, but some store the right
     column first (e.g. "Schools of Reawakening & Hemomancy"). Rebuilding the order from
     positions fixes both:
+      - the column middle is the centre of the page's text, not of the paper;
       - walk the page top to bottom;
       - a block spanning both columns (a title, a full-width table) closes a "band";
       - inside a band, read the whole left column, then the whole right column.
-    OCR blocks are left alone: the layout model already returns them in reading order.
+    clean_blocks() calls this for text-layer PDFs only: OCR blocks already come in the
+    layout model's reading order.
     """
-
-
-
     #TODO:CHECK THE OCR SETTINGS IF I CAN SET IT UP ANY DIFFERENTLY SO IT IS DONE AUTOMATICALLY
     ordered_pages = []
     for _, page in df.groupby("page", sort=True):
@@ -138,9 +147,15 @@ def _is_caption_of(page, band, idx, span_row) -> bool:
 
 
 # =========================================================================================
-# 2. Junk
+# Junk
 # =========================================================================================
-def is_junk(row) -> bool:
+def is_junk_block(row) -> bool:
+    """True for a block that isn't content.
+
+    That is: fewer than MIN_ALNUM_CHARS letters/digits (page numbers, stray marks), or an
+    OCR block that is both low-confidence (< OCR_JUNK_SCORE) and short
+    (< OCR_JUNK_MAX_CHARS characters): artwork read as text.
+    """
     text = row["text"]
     if sum(c.isalnum() for c in text) < MIN_ALNUM_CHARS:  # page numbers, stray marks
         return True
@@ -152,14 +167,17 @@ def is_junk(row) -> bool:
 
 
 # =========================================================================================
-# 3. Drop caps
+# Drop caps
 # =========================================================================================
 def merge_drop_caps(df: pd.DataFrame, body_size: float) -> pd.DataFrame:
     """Glue a giant first letter onto the paragraph that follows it.
 
     Text-layer PDFs store a decorative drop cap as its own block: "C" (90 pt), then
-    "haotic power churns..." (9 pt). If a block is one or two letters, far bigger than
-    body text, and the next block starts in lowercase, they're one word.
+    "haotic power churns..." (9 pt). A block counts as a drop cap if it is at most
+    DROP_CAP_MAX_CHARS characters starting with a capital letter, at least
+    DROP_CAP_SIZE_RATIO times the body size, and the next block starts in lower case.
+    Only the letter is kept (a stray mark next to it is dropped); the drop cap's own row
+    disappears.
     """
     rows = df.to_dict("records")
     merged, skip_next = [], False
@@ -167,21 +185,21 @@ def merge_drop_caps(df: pd.DataFrame, body_size: float) -> pd.DataFrame:
         if skip_next:
             skip_next = False
             continue
-        nxt = rows[i + 1] if i + 1 < len(rows) else None
+        next_row = rows[i + 1] if i + 1 < len(rows) else None
         text = row["text"].strip()
         is_cap = (
-            nxt is not None
+            next_row is not None
             and 0 < len(text) <= DROP_CAP_MAX_CHARS
             and text[0].isalpha() and text[0].isupper()
             and pd.notna(row["font_size"]) and not math.isnan(body_size)
             and row["font_size"] >= body_size * DROP_CAP_SIZE_RATIO
-            and nxt["text"][:1].islower()
+            and next_row["text"][:1].islower()
         )
         if is_cap:
-            nxt = dict(nxt)
-            nxt["text"] = text[0] + nxt["text"]
-            nxt["raw_text"] = text[0] + nxt["raw_text"]
-            merged.append(nxt)
+            next_row = dict(next_row)
+            next_row["text"] = text[0] + next_row["text"]
+            next_row["raw_text"] = text[0] + next_row["raw_text"]
+            merged.append(next_row)
             skip_next = True
         else:
             merged.append(row)
@@ -189,21 +207,25 @@ def merge_drop_caps(df: pd.DataFrame, body_size: float) -> pd.DataFrame:
 
 
 # =========================================================================================
-# 4. Text repair
+# Text repair
 # =========================================================================================
-def repair_ocr(text: str) -> str:
-    """Fix OCR misreads that break level detection: "1Oth" -> "10th", "1 4th" -> "14th"."""
+def repair_ocr_digits(text: str) -> str:
+    """Fix OCR misreads in numbers: "1Oth" -> "10th", "6oft" -> "60ft", "1 4th" -> "14th".
+
+    These break level detection and distances; the regexes are in patterns.py.
+    """
     text = patterns.OCR_O_IN_NUMBER.sub("0", text)
     text = patterns.OCR_O_BEFORE_UNIT.sub("0", text)
     text = patterns.OCR_SPLIT_ORDINAL.sub(r"1\1", text)
     return text
 
 
-def unwrap(text: str) -> str:
+def unwrap_lines(text: str) -> str:
     """Join the visual lines of a paragraph into one line of text.
 
-    PDFs break paragraphs into lines to fit the column. Bullets stay on their own line;
-    a word hyphenated across lines is rejoined ("some-\\nthing" -> "something").
+    PDFs break paragraphs into lines to fit the column. Every bullet (also one inside a
+    line, as OCR leaves them) starts its own line, written "• "; a word hyphenated
+    across lines is rejoined ("some-\\nthing" -> "something"); empty lines are dropped.
     """
     text = patterns.HYPHEN_BREAK.sub("", text)
     text = patterns.INLINE_BULLET.sub("\n• ", text)
@@ -220,8 +242,14 @@ def unwrap(text: str) -> str:
 
 
 def normalize_text(text: str) -> str:
-    text = repair_ocr(text)
-    text = unwrap(text)
+    """Text in the shape every later stage expects.
+
+    OCR digit repair, then unwrapping, then a space after sentence punctuation where one
+    is missing ("crowds.Where"), runs of spaces/tabs collapsed, ends stripped. The
+    classifier's training text goes through this too, so both look the same.
+    """
+    text = repair_ocr_digits(text)
+    text = unwrap_lines(text)
     text = patterns.MISSING_SPACE.sub(" ", text)
     return re.sub(r"[ \t]+", " ", text).strip()  # collapse runs of spaces, keep newlines
 
@@ -231,6 +259,9 @@ def split_level_lines(df: pd.DataFrame) -> pd.DataFrame:
 
     Text-layer PDFs set the level line in the body font, so PyMuPDF puts it in the same
     block as the paragraph after it. Two rows make the level line visible to roles.py.
+    Both new rows copy the other columns of the original; their raw_text is set to their
+    new text (the original line breaks are not kept). A block that is only a level line
+    is left as it is.
     """
     rows = []
     for row in df.to_dict("records"):
@@ -248,22 +279,30 @@ def split_level_lines(df: pd.DataFrame) -> pd.DataFrame:
 # Stage entry point
 # =========================================================================================
 def clean_blocks(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    """Run all cleaning steps. Returns the cleaned blocks and counts of what was done."""
+    """Run all cleaning steps (see the module docstring) on a copy of `df`.
+
+    Returns:
+        (cleaned blocks, stats). stats holds blocks_in, drop_caps_merged, junk_dropped,
+        level_lines_split, blocks_out and estimate_body_font_size (needed by roles.py).
+
+    Raises:
+        NoBlocksError: every block was junk.
+    """
     df = df.copy()
     source = df["source"].iloc[0]
-    df["raw_text"] = df["text"].map(repair_ocr)
+    df["raw_text"] = df["text"].map(repair_ocr_digits)
     df["text"] = df["text"].map(normalize_text)
     stats = {"blocks_in": len(df)}
 
     if source == "text":
-        df = order_columns(df)
+        df = reorder_columns(df)
 
-    body_size = body_font_size(df)
+    body_size = estimate_body_font_size(df)
     before = len(df)
     df = merge_drop_caps(df.reset_index(drop=True), body_size)
     stats["drop_caps_merged"] = before - len(df)
 
-    junk = df.apply(is_junk, axis=1)
+    junk = df.apply(is_junk_block, axis=1)
     stats["junk_dropped"] = int(junk.sum())
     df = df[~junk].reset_index(drop=True)
     if df.empty:

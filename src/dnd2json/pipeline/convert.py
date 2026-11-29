@@ -6,8 +6,8 @@
 Stage by stage (each module's docstring explains its stage in detail):
     1. extract.py     PDF -> data/blocks/<name>.csv  (text layer here, OCR via .venv-ocr)
     2. clean.py       reading order, junk, drop caps, text repair
-    3. roles.py       heading / body / table / level_line / other
-       ../classifier/block_classifier.py   body text -> P(description)
+    3a. roles.py      heading / body / table / level_line / other
+    3b. ../classifier/block_classifier.py   body text -> P(description)
     4. structure.py   sections -> subclasses, description, features
     5. schema.py      validated JSON
 """
@@ -46,36 +46,41 @@ DEBUG_COLUMNS = ["block_idx", "page", "role", "role_reason", "p_desc", "font_siz
 # Stage 1: make sure the blocks CSV exists
 # =========================================================================================
 def ensure_blocks(pdf: Path, blocks_dir: Path = config.BLOCKS_DIR, force: bool = False) -> Path:
-    """Return the blocks CSV for `pdf`, extracting it first if needed.
+    """Return the path of the blocks CSV for `pdf`, extracting it first if needed.
 
     Text-layer PDFs are extracted right here. Scanned/garbled PDFs need PaddleOCR, which
     only installs on Python 3.12, so extract.py is run with the OCR venv's interpreter.
-    An existing CSV is reused when it was made by the current extractor version.
+    An existing CSV is reused when _blocks_up_to_date() says it's up to date, unless `force`.
+
+    Raises:
+        ExtractionError: the PDF can't be opened, or OCR failed or wrote nothing.
+        OCRUnavailableError: the PDF needs OCR but .venv-ocr isn't set up.
     """
     out_csv = blocks_dir / f"{pdf.stem}.csv"
     out_meta = blocks_dir / f"{pdf.stem}.meta.json"
     try:
         with pymupdf.open(pdf) as doc:
-            source = extract.route(doc)
-            if not force and _blocks_current(out_csv, out_meta, source):
+            method = extract.choose_extraction_method(doc)
+            if not force and _blocks_up_to_date(out_csv, out_meta, method):
                 return out_csv
-            if source == "text":
-                rows = extract.text_blocks(doc, pdf.name)
-                extract.write_outputs(rows, out_csv, out_meta, extract.settings_stamp("text", None))
+            if method == "text":
+                extract.save_text_blocks(doc, pdf.name, out_csv, out_meta)
                 return out_csv
     except (pymupdf.FileDataError, RuntimeError, OSError) as e:
         raise ExtractionError(f"can't read {pdf.name}: {e}") from e
 
-    _run_ocr(pdf, blocks_dir, force)
+    _run_ocr_subprocess(pdf, blocks_dir, force)
     if not out_csv.exists():
         raise ExtractionError(f"OCR finished but wrote no blocks for {pdf.name}")
     return out_csv
 
 
-def _blocks_current(out_csv: Path, out_meta: Path, source: str) -> bool:
-    """Up to date = made by this extractor version, down the same path (text/ocr).
+def _blocks_up_to_date(out_csv: Path, out_meta: Path, source: str) -> bool:
+    """True if the CSV and its meta exist and were made by this extractor version, down
+    the same path (`source`: 'text' or 'ocr').
 
-    OCR settings differ between GPU and CPU runs; either is fine, so they're not compared.
+    Looser than extract.is_up_to_date(): OCR settings differ between GPU and CPU runs,
+    and either result is fine, so they're not compared.
     """
     if not (out_csv.exists() and out_meta.exists()):
         return False
@@ -87,7 +92,14 @@ def _blocks_current(out_csv: Path, out_meta: Path, source: str) -> bool:
             and meta.get("source") == source)
 
 
-def _run_ocr(pdf: Path, blocks_dir: Path, force: bool) -> None:
+def _run_ocr_subprocess(pdf: Path, blocks_dir: Path, force: bool) -> None:
+    """Run extract.py on one PDF with the OCR venv's Python, writing into `blocks_dir`.
+
+    Raises:
+        OCRUnavailableError: .venv-ocr's Python doesn't exist.
+        ExtractionError: the run timed out (OCR_TIMEOUT_S) or exited with an error; the
+            message holds the last 15 lines of its output.
+    """
     if not config.OCR_PYTHON.exists():
         raise OCRUnavailableError(
             f"{pdf.name} needs OCR, but the OCR environment isn't set up "
@@ -111,7 +123,24 @@ def _run_ocr(pdf: Path, blocks_dir: Path, force: bool) -> None:
 # =========================================================================================
 def convert_pdf(pdf: Path, classifier: BlockClassifier, *, force_extract: bool = False,
                 debug_dir: Path | None = None) -> Document:
-    """One PDF -> Document. Raises a DnD2JsonError subclass on hard errors."""
+    """Convert one PDF into a validated Document (stages 1-5).
+
+    Args:
+        pdf: the PDF file.
+        classifier: the loaded block classifier (load once, reuse for every PDF).
+        force_extract: redo stage 1 even if the blocks CSV is up to date.
+        debug_dir: if given, also write <debug_dir>/<name>.debug.csv with every block's
+            role, role_reason and p_desc.
+
+    Returns:
+        The Document. Soft problems (missing levels, low OCR confidence...) are in its
+        `warnings`.
+
+    Raises:
+        ExtractionError, OCRUnavailableError: stage 1 failed.
+        NoBlocksError: nothing usable is left after cleaning.
+        StructureError: neither a description nor a feature was found.
+    """
     pdf = Path(pdf)
     blocks_csv = ensure_blocks(pdf, force=force_extract)
 
@@ -124,7 +153,8 @@ def convert_pdf(pdf: Path, classifier: BlockClassifier, *, force_extract: bool =
     df["p_desc"] = np.nan
     body = df["role"] == "body"
     if body.any():
-        df.loc[body, "p_desc"] = classifier.description_probability(df.loc[body, "text"])
+        df.loc[body, "p_desc"] = classifier.predict_description_probability(
+            df.loc[body, "text"])
 
     if debug_dir is not None:
         debug_dir.mkdir(parents=True, exist_ok=True)
@@ -152,10 +182,19 @@ def convert_pdf(pdf: Path, classifier: BlockClassifier, *, force_extract: bool =
 # =========================================================================================
 def convert_many(pdfs, out_dir: Path = config.OUTPUT_DIR, *, force_extract: bool = False,
                  debug: bool = False) -> list[dict]:
-    """Convert several PDFs. One failure never stops the batch.
+    """Convert several PDFs; one failure never stops the batch.
 
-    Writes <out_dir>/<name>.json per PDF and <out_dir>/_report.json summarising the run.
-    Returns the report rows (one dict per PDF).
+    Writes <out_dir>/<name>.json for every converted PDF, <out_dir>/_report.json for the
+    run, and prints one status line per PDF. With `debug`, debug CSVs go to
+    <out_dir>/debug/.
+
+    Returns:
+        One report row per PDF. `status` is 'ok', 'warnings' (converted, with warnings),
+        'failed' (a DnD2JsonError: expected problem, message in `error`) or 'error'
+        (any other exception, i.e. a bug: `error` plus `traceback`).
+
+    Raises:
+        ModelNotTrainedError: before the loop, if the classifier can't be loaded.
     """
     classifier = BlockClassifier()  # load once; raises ModelNotTrainedError if missing
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -184,14 +223,16 @@ def convert_many(pdfs, out_dir: Path = config.OUTPUT_DIR, *, force_extract: bool
             row.update(status="error", error=f"{type(e).__name__}: {e}",
                        traceback=traceback.format_exc())
         report.append(row)
-        _print_row(row)
+        _print_report_row(row)
 
     (out_dir / "_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False),
                                           encoding="utf-8")
     return report
 
 
-def _print_row(row: dict) -> None:
+def _print_report_row(row: dict) -> None:
+    """Print one report row: status, file, subclasses and feature count (or the error),
+    then its warnings."""
     status = row["status"].upper()
     if row["status"] in ("ok", "warnings"):
         names = ", ".join(row["subclasses"])
