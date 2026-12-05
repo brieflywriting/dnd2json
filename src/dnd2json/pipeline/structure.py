@@ -98,7 +98,7 @@ def strip_title_prefix(title: str) -> str:
     """Remove a class prefix and an author's possessive from a subclass title.
 
     'Bard: College of Chivalry' -> 'College of Chivalry';
-    "Giruza's School of Mythos" -> 'School of Mythos'.
+    "Giruza's School of Mythos" -> 'School of Mythos'. 
     """
     title = patterns.TITLE_PREFIX.sub("", title)
     title = re.sub(r"^[\w’']+['’]s\s+(?=\w)", "", title)  # author's possessive
@@ -149,7 +149,7 @@ def most_mentioned_class(texts) -> str | None:
     best = counts.most_common(1)
     return best[0][0] if best and best[0][1] > 0 else None
 
-
+#TODO metriccs change
 # =========================================================================================
 # Levels
 # =========================================================================================
